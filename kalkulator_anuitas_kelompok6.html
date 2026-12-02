@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Anuitas - Kelompok 6</title>
+  <style>
+    *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+    body{margin:0;background:#f0f4ff;padding:16px;color:#1e293b}
+    .card{background:white;border-radius:16px;padding:20px;max-width:650px;margin:auto;box-shadow:0 10px 25px rgba(0,0,0,.08)}
+    h1{font-size:22px;text-align:center;color:#4f46e5;margin:0}
+    p.sub{text-align:center;color:#64748b;font-size:13px;line-height:1.5}
+    label{font-weight:700;font-size:13px;display:block;margin-top:14px}
+    input,select{width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:10px;margin-top:6px;font-size:15px}
+    input:focus,select:focus{border-color:#4f46e5;outline:none}
+    .row{display:flex;gap:10px}
+    .row>div{flex:1;min-width:0}
+    button{width:100%;background:#4f46e5;color:white;border:none;padding:14px;border-radius:12px;font-size:16px;font-weight:800;margin-top:18px;cursor:pointer;transition:0.2s}
+    button:hover{opacity:0.9}
+    .hasil{background:#eef2ff;border:2px dashed #4f46e5;border-radius:12px;padding:14px;margin-top:16px;text-align:center;display:none}
+    .hasil b{font-size:26px;color:#4f46e5}
+    table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}
+    th{background:#4f46e5;color:white;padding:8px}
+    td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:center}
+    tr:nth-child(even){background:#f8fafc}
+    .laporan{margin-top:20px;background:#fffbeb;border:1px solid #fde68a;padding:14px;border-radius:12px;font-size:13px;line-height:1.6}
+    .footer{text-align:center;font-size:11px;color:#94a3b8;margin-top:12px}
+    @media(max-width:480px){.row{flex-direction:column;gap:0}}
+    @media print{.no-print{display:none} body{background:white;padding:0} .card{box-shadow:none;max-width:100%}}
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>💰 KALKULATOR ANUITAS</h1>
+  <p class="sub"><b>Kelompok 6</b><br>Anggota: Azka, Aisar, Rafa, Jihan, Nata, Naira<br>Projek Matematika - Anuitas</p>
+  <label>Jenis Anuitas - Bebas Pilih</label>
+  <select id="jenis" onchange="ubahLabel()">
+    <option value="pinjaman">Anuitas Pinjaman (Cicilan / Kredit)</option>
+    <option value="tabungan">Anuitas Simpanan (Menabung Rutin)</option>
+  </select>
+  <div class="row">
+    <div>
+      <label id="labelModal">Modal / Pinjaman (Rp) - Isi Bebas</label>
+      <input id="modal" type="number" min="0" placeholder="Contoh: 5000000">
+    </div>
+    <div>
+      <label>Bunga per Bulan (%) - Isi Bebas</label>
+      <input id="bunga" type="number" step="0.01" min="0" placeholder="Contoh: 2">
+    </div>
+  </div>
+  <label>Lama Periode (Bulan) - Isi Bebas</label>
+  <input id="n" type="number" min="1" step="1" placeholder="Contoh: 10">
+  <button class="no-print" onclick="hitung()">HITUNG ANUITAS ➜</button>
+  <button class="no-print" onclick="resetForm()" style="background:#e2e8f0;color:#334155;margin-top:8px">🔄 RESET / GANTI ANGKA LAGI</button>
+  <div class="hasil" id="hasilBox">
+    <div id="labelHasil">Cicilan (Anuitas) per Bulan</div>
+    <b id="anuitasHasil">Rp 0</b>
+    <div id="totalInfo" style="font-size:12px;margin-top:6px;color:#475569"></div>
+  </div>
+  <div id="tabelWrap" style="overflow-x:auto"></div>
+  <div class="laporan">
+    <h3 style="margin:0 0 8px">📄 LAPORAN PROJEK ANUITAS - KELOMPOK 6</h3>
+    <div id="laporanText">👆 Isi angka bebas di atas lalu klik HITUNG, laporan akan muncul otomatis di sini sesuai angka yang kamu isi.</div>
+    <br><b>Anggota Kelompok 6:</b><br>
+    1. Azka<br>2. Aisar<br>3. Rafa<br>4. Jihan<br>5. Nata<br>6. Naira
+  </div>
+  <button class="no-print" onclick="window.print()" style="background:#16a34a">🖨️ CETAK / SAVE PDF BUAT DIKIRIM KE GURU</button>
+  <div class="footer" id="footerRumus">Rumus: A = M × i / (1 - (1+i)<sup>-n</sup>) | Kelompok 6 - Azka, Aisar, Rafa, Jihan, Nata, Naira</div>
+</div>
+<script>
+function formatRp(x){return 'Rp ' + Math.round(Math.abs(x)).toLocaleString('id-ID');}
+function ubahLabel(){
+  const jenis=document.getElementById('jenis').value;
+  if(jenis==='pinjaman'){
+    document.getElementById('labelModal').innerText='Modal / Pinjaman (Rp) - Isi Bebas';
+    document.getElementById('footerRumus').innerHTML='Rumus: A = M × i / (1 - (1+i)<sup>-n</sup>) | Kelompok 6 - Azka, Aisar, Rafa, Jihan, Nata, Naira';
+  }else{
+    document.getElementById('labelModal').innerText='Target Tabungan Akhir (Rp) - Isi Bebas';
+    document.getElementById('footerRumus').innerHTML='Rumus: A = M × i / ((1+i)<sup>n</sup> - 1) | Kelompok 6 - Azka, Aisar, Rafa, Jihan, Nata, Naira';
+  }
+}
+function resetForm(){
+  ['modal','bunga','n'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('hasilBox').style.display='none';
+  document.getElementById('tabelWrap').innerHTML='';
+  document.getElementById('laporanText').innerHTML='👆 Isi angka bebas di atas lalu klik HITUNG, laporan akan muncul otomatis di sini sesuai angka yang kamu isi.';
+}
+function hitung(){
+  const jenis=document.getElementById('jenis').value;
+  const M=parseFloat(document.getElementById('modal').value);
+  const i=parseFloat(document.getElementById('bunga').value)/100;
+  const n=parseInt(document.getElementById('n').value,10);
+  if(!Number.isFinite(M)||!Number.isFinite(i)||!Number.isFinite(n)||M<=0||i<0||n<=0){
+    alert('Mohon isi semua kolom dengan benar. Modal dan periode harus lebih dari 0, sedangkan bunga boleh 0%!');
+    return;
+  }
+  if(!Number.isInteger(n)){alert('Lama periode harus berupa bilangan bulat bulan.');return;}
+  let A,totalUang,totalBunga,tabelHTML='';
+  if(jenis==='pinjaman'){
+    A=i===0?M/n:(M*i)/(1-Math.pow(1+i,-n));
+    totalUang=A*n;totalBunga=totalUang-M;
+    document.getElementById('labelHasil').innerText='Cicilan (Anuitas) per Bulan';
+    document.getElementById('anuitasHasil').innerText=formatRp(A);
+    document.getElementById('totalInfo').innerHTML=`Total Bayar: <b>${formatRp(totalUang)}</b> | Total Bunga: <b>${formatRp(totalBunga)}</b>`;
+    tabelHTML='<table><tr><th>Bulan</th><th>Anuitas</th><th>Bunga</th><th>Angsuran Pokok</th><th>Sisa Pinjaman</th></tr>';
+    let sisa=M;
+    for(let bln=1;bln<=n;bln++){
+      const bungaBln=sisa*i;
+      const angsuran=A-bungaBln;
+      sisa=Math.max(0,sisa-angsuran);
+      if(bln===n||sisa<0.01)sisa=0;
+      tabelHTML+=`<tr><td>${bln}</td><td>${formatRp(A)}</td><td>${formatRp(bungaBln)}</td><td>${formatRp(angsuran)}</td><td>${formatRp(sisa)}</td></tr>`;
+    }
+    tabelHTML+='</table>';
+    document.getElementById('laporanText').innerHTML=`Berdasarkan simulasi perhitungan <b>Anuitas Pinjaman</b> dengan modal pinjaman awal sebesar <b>${formatRp(M)}</b>, suku bunga <b>${(i*100).toFixed(2)}%</b> per bulan, dan jangka waktu selama <b>${n} bulan</b>:<br><br>• Besarnya cicilan tetap (anuitas) setiap bulan adalah <b>${formatRp(A)}</b>.<br>• Total dana yang dibayarkan hingga lunas mencapai <b>${formatRp(totalUang)}</b>, dengan total beban bunga sebesar <b>${formatRp(totalBunga)}</b>.`;
+  }else{
+    A=i===0?M/n:(M*i)/(Math.pow(1+i,n)-1);
+    totalUang=A*n;totalBunga=M-totalUang;
+    document.getElementById('labelHasil').innerText='Setoran Tabungan Rutin per Bulan';
+    document.getElementById('anuitasHasil').innerText=formatRp(A);
+    document.getElementById('totalInfo').innerHTML=`Target Akhir: <b>${formatRp(M)}</b> | Total Setoran: <b>${formatRp(totalUang)}</b> | Bunga: <b>${formatRp(totalBunga)}</b>`;
+    tabelHTML='<table><tr><th>Bulan</th><th>Setoran Rutin</th><th>Bunga</th><th>Saldo Akhir</th></tr>';
+    let saldo=0;
+    for(let bln=1;bln<=n;bln++){
+      const bungaBln=saldo*i;
+      saldo=saldo+bungaBln+A;
+      tabelHTML+=`<tr><td>${bln}</td><td>${formatRp(A)}</td><td>${formatRp(bungaBln)}</td><td>${formatRp(saldo)}</td></tr>`;
+    }
+    tabelHTML+='</table>';
+    document.getElementById('laporanText').innerHTML=`Berdasarkan simulasi perhitungan <b>Anuitas Simpanan</b> untuk mencapai target tabungan sebesar <b>${formatRp(M)}</b> dalam waktu <b>${n} bulan</b> dengan suku bunga <b>${(i*100).toFixed(2)}%</b> per bulan:<br><br>• Jumlah uang yang ditabung secara rutin setiap akhir bulan adalah <b>${formatRp(A)}</b>.<br>• Dari total setoran pribadi sebesar <b>${formatRp(totalUang)}</b>, diperoleh bunga tabungan sebesar <b>${formatRp(totalBunga)}</b>.`;
+  }
+  document.getElementById('hasilBox').style.display='block';
+  document.getElementById('tabelWrap').innerHTML=tabelHTML;
+}
+</script>
+</body>
+</html>
